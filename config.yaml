@@ -1,0 +1,63 @@
+# Configuration for Portfolio Allocation using Parametric Gaussian HMM with Wasserstein Template Tracking
+
+# Data Configuration
+data:
+  # Asset tickers (Yahoo Finance)
+  tickers:
+    SPX: "^GSPC"      # S&P 500
+    BOND: "AGG"       # iShares Core U.S. Aggregate Bond ETF
+    GOLD: "GLD"       # SPDR Gold Shares
+    OIL: "USO"        # United States Oil Fund
+    USD: "UUP"        # Invesco DB US Dollar Index Bullish Fund
+  
+  # Time period
+  start_date: "2023-01-01"
+  end_date: "2024-03-31"
+  train_test_split: "2024-01-01"  # t_0: out-of-sample starts from this date
+  
+  # Feature engineering
+  rolling_std_window: 60   # σ_t: 60-day rolling standard deviation
+  rolling_mean_window: 20  # m_t: 20-day rolling mean
+
+# HMM Configuration
+hmm:
+  # Model order selection
+  k_min: 2                    # Minimum number of states
+  k_max: 3                    # Maximum number of states
+  selection_frequency: 20     # F_K: reselect K every 20 trading days
+  validation_length: 30       # |V|: validation slice length in days
+  complexity_penalty: 0.5     # λ_K: penalty weight for model complexity
+  complexity_type: "params"   # "params" or "states" - penalize number of parameters or states
+  
+  # HMM fitting parameters
+  covariance_type: "full"     # Full covariance matrices
+  n_iter: 50                  # Maximum EM iterations
+  tol: 1e-3                   # EM convergence tolerance
+  random_state: 42            # Random seed for reproducibility
+  n_init: 3                   # Number of random initializations
+
+# Template Tracking Configuration
+templates:
+  n_templates: 3              # G: number of persistent templates
+  smoothing_factor: 0.1       # η: exponential smoothing factor
+  init_method: "kmeans"       # Initialization method: "kmeans" or "random"
+  regularization: 1e-6        # Regularization for covariance matrices
+
+# Portfolio Optimization Configuration
+portfolio:
+  risk_aversion: 2.0          # γ: risk aversion parameter
+  transaction_cost: 0.001     # τ: transaction cost penalty (10 basis points)
+  max_weight: 0.5             # w_max: maximum weight per asset
+  min_weight: 0.0             # Minimum weight per asset (long-only)
+  
+# Backtesting Configuration
+backtest:
+  initial_weights: "equal"    # Initial portfolio weights: "equal" or array
+  rebalance_frequency: 1      # Daily rebalancing
+
+# Output Configuration
+output:
+  results_dir: "results"
+  save_weights: true
+  save_diagnostics: true
+  save_plots: true
